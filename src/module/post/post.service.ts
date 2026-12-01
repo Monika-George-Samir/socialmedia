@@ -27,6 +27,16 @@ export class PostService{
         }
         return adddedPost
     }
+
+    async getLoggedInUserPosts(userId: Types.ObjectId){
+        let loggedInUserPosts = await this.postReposatory.findAll({filter: {userId}})
+        if (loggedInUserPosts.length == 0 ) {
+            throw new NotFoundException("No posts found")
+        }
+        return loggedInUserPosts
+    }
+
+    
 }
 
 

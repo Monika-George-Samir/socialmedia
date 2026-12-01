@@ -12,4 +12,8 @@ router.post("/add-post", auth_midlleware_1.auth, async (req, res) => {
     let data = await post_service_1.default.addPost(req.body, req.userId);
     (0, success_response_1.successResponse)({ res, message: "Post added successfully", data });
 });
+router.get("/get-loggedIn-user-posts", auth_midlleware_1.auth, async (req, res) => {
+    let data = await post_service_1.default.getLoggedInUserPosts(req.userId);
+    (0, success_response_1.successResponse)({ res, message: "LoggedIn user posts", data });
+});
 exports.default = router;

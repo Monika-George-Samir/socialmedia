@@ -14,5 +14,10 @@ router.post("/add-post", auth, async(req:IReq, res:Response)=>{
     successResponse({res, message: "Post added successfully", data})
 })
 
+router.get("/get-loggedIn-user-posts", auth, async(req:IReq, res:Response)=>{
+    let data = await postService.getLoggedInUserPosts(req.userId as Types.ObjectId)
+    successResponse({res, message: "LoggedIn user posts", data})
+})
+
 
 export default router
