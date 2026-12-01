@@ -24,4 +24,9 @@ router.get("/get-post-by-id/:id", auth, async(req:Request, res:Response)=>{
     successResponse({res, message: "Post found", data})
 })
 
+router.patch("/update-post/:postId", auth, async(req:IReq, res: Response)=>{
+    let data = await postService.updatePost(req.userId as Types.ObjectId, req.params.postId as string, req.body)
+    successResponse({res, message: "Post updated successfully", data})
+})
+
 export default router

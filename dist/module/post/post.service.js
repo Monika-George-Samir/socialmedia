@@ -38,6 +38,24 @@ class PostService {
         }
         return postData;
     }
+    async updatePost(userId, postId, data) {
+        let { content } = data;
+        let postExisted = await this.postReposatory.findOne({ filter: { _id: postId } });
+        if (!postExisted) {
+            throw new exception_error_1.NotFoundException("Post not found");
+        }
+        if (userId.toString() !== postExisted.userId.toString()) {
+            throw new exception_error_1.ForbiddenException("You are not allowed to update this post");
+        }
+        let updatedPost = await this.postReposatory.updateOne({
+            filter: { _id: postId },
+            updateData: data
+        });
+        if (!updatedPost) {
+            throw new exception_error_1.BadRequestException("Something went wrong while updating the post");
+        }
+        return updatedPost;
+    }
 }
 exports.PostService = PostService;
 exports.default = new PostService();

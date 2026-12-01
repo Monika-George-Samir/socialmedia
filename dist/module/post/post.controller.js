@@ -20,4 +20,8 @@ router.get("/get-post-by-id/:id", auth_midlleware_1.auth, async (req, res) => {
     let data = await post_service_1.default.getPostById(req.params.id);
     (0, success_response_1.successResponse)({ res, message: "Post found", data });
 });
+router.patch("/update-post/:postId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await post_service_1.default.updatePost(req.userId, req.params.postId, req.body);
+    (0, success_response_1.successResponse)({ res, message: "Post updated successfully", data });
+});
 exports.default = router;

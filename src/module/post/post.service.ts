@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { BadRequestException, NotFoundException } from "../../common/exception/exception.error";
+import { BadRequestException, ForbiddenException, NotFoundException } from "../../common/exception/exception.error";
 import { IPost } from "../../common/interface/post.interface";
 import { IUser } from "../../common/interface/user.interface";
 import { postModel } from "../../database/model/post.model";
@@ -42,6 +42,25 @@ export class PostService{
             throw new NotFoundException("Post not found")
         }
         return postData
+    }
+
+    async updatePost(userId: Types.ObjectId, postId: string, data: IPost){
+        let {content} = data
+        let postExisted = await this.postReposatory.findOne({filter: {_id:postId}})
+        if (!postExisted) {
+            throw new NotFoundException("Post not found")
+        }
+        if (userId.toString() !== postExisted.userId.toString()) {
+            throw new ForbiddenException("You are not allowed to update this post")
+        }
+        let updatedPost = await this.postReposatory.updateOne({
+            filter: {_id: postId},
+            updateData: data
+        })
+        if (!updatedPost) {
+            throw new BadRequestException("Something went wrong while updating the post")
+        }
+        return updatedPost
     }
 }
 
