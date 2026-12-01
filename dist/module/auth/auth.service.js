@@ -122,8 +122,8 @@ class AuthService {
         if (!userData) {
             throw new exception_error_1.NotFoundException("User not found");
         }
-        let isOwner = currentUserId === targetUserId;
-        let isFollower = userData?.followers?.some((id) => id.toString() === currentUserId);
+        let isOwner = currentUserId.toString() === targetUserId;
+        let isFollower = userData?.followers?.some((id) => id.toString() === currentUserId.toString());
         if (userData.isPrivate && !isOwner && !isFollower) {
             return {
                 _id: userData._id,
@@ -154,15 +154,15 @@ class AuthService {
     }
     async followSystemToggle(currentUserId, body) {
         let { targetUserId } = body;
-        if (currentUserId == targetUserId) {
+        if (currentUserId.toString() == targetUserId) {
             throw new exception_error_1.BadRequestException("You cannot follow yourself");
         }
         let targetUser = await this.authReposatory.findOne({ filter: { _id: targetUserId } });
         if (!targetUser) {
             throw new exception_error_1.NotFoundException("User not found");
         }
-        let isAlreadyFollowing = targetUser.followers?.some((id) => id.toString() === currentUserId);
-        let hasPendingRequest = targetUser.followRequests?.some((id) => id.toString() === currentUserId);
+        let isAlreadyFollowing = targetUser.followers?.some((id) => id.toString() === currentUserId.toString());
+        let hasPendingRequest = targetUser.followRequests?.some((id) => id.toString() === currentUserId.toString());
         if (isAlreadyFollowing || hasPendingRequest) {
             await this.authReposatory.updateOne({ filter: { _id: currentUserId }, updateData: { $pull: { following: targetUserId } } });
             await this.authReposatory.updateOne({ filter: { _id: targetUserId }, updateData: { $pull: { followers: currentUserId, followRequests: currentUserId } } });
@@ -205,7 +205,7 @@ class AuthService {
         ];
         let suggestions = await this.authReposatory.findAll({ filter: {
                 _id: { $nin: excludedIds },
-                followRequests: { $ne: currentUserId },
+                followRequests: { $ne: currentUserId.toString() },
                 isVerified: true
             }, select: "-__v -password -role -followRequests", limit: 4 });
         return { data: suggestions, message: `Total suggestion: ${suggestions.length}` };

@@ -8,6 +8,7 @@ import { auth } from "../../common/middleware/auth.midlleware";
 import { IReq } from "../../common/interface/request.interface";
 import { upload } from "../../common/utils/multer";
 import { MulterEnum } from "../../common/enums/multer.enums";
+import { Types } from "mongoose";
 
 const router = Router()
 
@@ -25,7 +26,7 @@ router.post("/signup", upload({storageKey:MulterEnum.DiskStorage}).single("image
 
 
 router.get("/get-user-by-id", auth, async(req:IReq, res:Response)=>{
-    let data = await authService.getUserById(req.userId as string)
+    let data = await authService.getUserById(req.userId as Types.ObjectId)
     successResponse({res, message: "User found", data})
 })
 
@@ -41,28 +42,28 @@ router.post("/generate-access-token", async(req:Request, res:Response)=>{
 })
 
 router.post("/forget-password", auth, async(req:IReq, res:Response)=>{
-    let data = await authService.forgetPassword(req.userId as string)
+    let data = await authService.forgetPassword(req.userId as Types.ObjectId)
     successResponse({res, message:"OTP sent", data})
 })
 router.patch("/reset-password", auth, async(req:IReq, res:Response)=>{
-    let data = await authService.resetPassword(req.body, req.userId as string)
+    let data = await authService.resetPassword(req.body, req.userId as Types.ObjectId)
     successResponse({res, message:"password changed successfully", data})
 })
 
 
 router.get("/get-user-profile/:id", auth, async(req:IReq, res:Response)=>{
-    let data = await authService.getUserProfile(req.userId as string, req.params.id as string)
+    let data = await authService.getUserProfile(req.userId as Types.ObjectId, req.params.id as string)
     successResponse({res, message: "User details", data})
 })
 
 
 router.patch("/update-user", auth, validation(updateProfileSchema), async(req:IReq, res:Response)=>{
-    let data = await authService.updateUser(req.userId as string, req.body)
+    let data = await authService.updateUser(req.userId as Types.ObjectId, req.body)
     successResponse({res, message: "User updated", data})
 })
 
 router.patch("/follow-unfollow", auth, async(req:IReq, res:Response)=>{
-    let data = await authService.followSystemToggle(req.userId as string, req.body)
+    let data = await authService.followSystemToggle(req.userId as Types.ObjectId, req.body)
     successResponse({res, message: data.message})
 })
 
@@ -72,12 +73,12 @@ router.get("/search", auth, async(req:Request, res:Response)=>{
 })
 
 router.get("/get-suggestions", auth, async(req:IReq, res:Response)=>{
-    let data = await authService.getUserSuggestions(req.userId as string)
+    let data = await authService.getUserSuggestions(req.userId as Types.ObjectId)
     successResponse({res, message: data.message, data})
 })
 
 router.patch("/privacy", auth, async(req:IReq, res:Response)=>{
-    let {message, ...data} = await authService.togglePrivacy(req.userId as string)
+    let {message, ...data} = await authService.togglePrivacy(req.userId as Types.ObjectId)
     successResponse({res, message, data})
 })
 

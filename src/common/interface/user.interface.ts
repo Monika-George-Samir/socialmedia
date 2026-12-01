@@ -1,8 +1,9 @@
+import { Types } from "mongoose";
 import { RoleEnums } from "../enums/user.enums";
 
 
 export interface IUser {
-    _id?: string | undefined,
+    _id?: Types.ObjectId | undefined,
     name: string,
     email: string,
     password: string,

@@ -1,0 +1,18 @@
+import { Router } from "express";
+import type { Response } from "express";
+import { IReq } from "../../common/interface/request.interface";
+import postService from "./post.service"
+import { successResponse } from "../../common/exception/success.response";
+import { auth } from "../../common/middleware/auth.midlleware";
+import { Types } from "mongoose";
+
+
+const router = Router()
+
+router.post("/add-post", auth, async(req:IReq, res:Response)=>{
+    let data = await postService.addPost(req.body, req.userId as Types.ObjectId)
+    successResponse({res, message: "Post added successfully", data})
+})
+
+
+export default router

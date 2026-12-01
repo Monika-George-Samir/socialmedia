@@ -10,6 +10,7 @@ import { DatabaseReposatory } from "../../database/reposatory/database.reposator
 import { LoginDTO } from "./dto/auth.dto"
 import { env } from "../../config/env.service"
 import { s3Service } from "../../common/services/cloud.service"
+import { Types } from "mongoose"
 
 
 export class AuthService {
@@ -69,7 +70,7 @@ export class AuthService {
         return{accessToken, refreshToken}
     }
 
-    async getUserById(id:string){
+    async getUserById(id:Types.ObjectId){
         let userData = await this.authReposatory.findOne({filter: {_id:id}})
         if (!userData) {
             throw new NotFoundException("User not found")
@@ -104,7 +105,7 @@ export class AuthService {
         throw new BadRequestException("invalid token")
     }
 
-    async forgetPassword(id:string){
+    async forgetPassword(id:Types.ObjectId){
         let userData = await this.authReposatory.findOne({filter: {_id:id}})
         if (!userData) {
             throw new UnAuthorizedException("You are not authorized")
@@ -115,7 +116,7 @@ export class AuthService {
     }
 
 
-    async resetPassword(body:{newPassword:string, otp:string}, id:string){
+    async resetPassword(body:{newPassword:string, otp:string}, id:Types.ObjectId){
         let {newPassword, otp} = body
         let existedUser = await this.authReposatory.findOne({filter: {_id:id}})
         if (!existedUser) {
@@ -135,14 +136,14 @@ export class AuthService {
     }   
 
 
-    async getUserProfile(currentUserId: string, targetUserId: string){
+    async getUserProfile(currentUserId: Types.ObjectId, targetUserId: string){
         let userData = await this.authReposatory.findOne({filter: {_id:targetUserId}, select: "name email phone age isPrivate followers following"})
         if (!userData) {
             throw new NotFoundException("User not found")
         }
         
-        let isOwner = currentUserId === targetUserId
-        let isFollower = userData?.followers?.some((id)=> id.toString() === currentUserId)
+        let isOwner = currentUserId.toString() === targetUserId
+        let isFollower = userData?.followers?.some((id)=> id.toString() === currentUserId.toString())
 
         if (userData.isPrivate && !isOwner && !isFollower) {
             return {
@@ -156,7 +157,7 @@ export class AuthService {
         return {data: userData, message: "User details"}
     }
 
-    async updateUser(id:string, body:{name?:string, age?:number, phone?:string}){
+    async updateUser(id:Types.ObjectId, body:{name?:string, age?:number, phone?:string}){
         if (!body) {
             throw new BadRequestException("No data provided to update")
         }
@@ -175,9 +176,9 @@ export class AuthService {
     }
 
 
-    async followSystemToggle(currentUserId: string, body:{targetUserId:string}){
+    async followSystemToggle(currentUserId: Types.ObjectId, body:{targetUserId:string}){
         let {targetUserId} = body
-        if (currentUserId == targetUserId) {
+        if (currentUserId.toString() == targetUserId) {
             throw new BadRequestException("You cannot follow yourself")
         }
 
@@ -186,9 +187,9 @@ export class AuthService {
             throw new NotFoundException("User not found")
         }
 
-        let isAlreadyFollowing = targetUser.followers?.some((id)=> id.toString() === currentUserId)
+        let isAlreadyFollowing = targetUser.followers?.some((id)=> id.toString() === currentUserId.toString())
 
-        let hasPendingRequest = targetUser.followRequests?.some((id)=> id.toString() === currentUserId)
+        let hasPendingRequest = targetUser.followRequests?.some((id)=> id.toString() === currentUserId.toString())
         
         if (isAlreadyFollowing || hasPendingRequest) {
             await this.authReposatory.updateOne({filter: {_id: currentUserId}, updateData:{$pull: {following: targetUserId}}})
@@ -226,7 +227,7 @@ export class AuthService {
     return users
     }
 
-    async getUserSuggestions(currentUserId: string){
+    async getUserSuggestions(currentUserId: Types.ObjectId){
         let currentUser = await this.authReposatory.findOne({filter: {_id:currentUserId}})
         if (!currentUser) {
             throw new NotFoundException("User not found")
@@ -239,14 +240,14 @@ export class AuthService {
 
         let suggestions = await this.authReposatory.findAll({filter: {
             _id: {$nin: excludedIds},
-            followRequests: {$ne: currentUserId},
+            followRequests: {$ne: currentUserId.toString()},
             isVerified: true
         }, select: "-__v -password -role -followRequests", limit: 4})
         return {data: suggestions, message: `Total suggestion: ${suggestions.length}`}
     }
 
 
-    async togglePrivacy(userId:string){
+    async togglePrivacy(userId:Types.ObjectId){
         let userData = await this.authReposatory.findOne({filter: {_id:userId}})
         if (!userData) {
             throw new NotFoundException("User not found")

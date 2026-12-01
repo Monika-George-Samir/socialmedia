@@ -1,0 +1,29 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PostService = void 0;
+const exception_error_1 = require("../../common/exception/exception.error");
+const post_model_1 = require("../../database/model/post.model");
+const user_model_1 = require("../../database/model/user.model");
+const database_reposatory_1 = require("../../database/reposatory/database.reposatory");
+class PostService {
+    postReposatory;
+    userReposatory;
+    constructor() {
+        this.postReposatory = new database_reposatory_1.DatabaseReposatory(post_model_1.postModel);
+        this.userReposatory = new database_reposatory_1.DatabaseReposatory(user_model_1.userModel);
+    }
+    async addPost(data, userId) {
+        let { content } = data;
+        let existedUser = await this.userReposatory.findByID(userId.toString());
+        if (!existedUser) {
+            throw new exception_error_1.NotFoundException("User not found");
+        }
+        let adddedPost = await this.postReposatory.create({ content, userId });
+        if (!adddedPost) {
+            throw new exception_error_1.BadRequestException("Something went wrong while creating this post");
+        }
+        return adddedPost;
+    }
+}
+exports.PostService = PostService;
+exports.default = new PostService();
