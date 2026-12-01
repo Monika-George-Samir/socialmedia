@@ -29,4 +29,9 @@ router.patch("/update-post/:postId", auth, async(req:IReq, res: Response)=>{
     successResponse({res, message: "Post updated successfully", data})
 })
 
+router.delete("/delete-post/:postId", auth, async(req:IReq, res:Response)=>{
+    let data = await postService.deletePost(req.userId as Types.ObjectId, req.params.postId as string)
+    successResponse({res, message: "Post deleted", data})
+})
+
 export default router

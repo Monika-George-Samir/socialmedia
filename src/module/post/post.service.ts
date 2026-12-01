@@ -62,6 +62,20 @@ export class PostService{
         }
         return updatedPost
     }
+
+    async deletePost(userId: Types.ObjectId, postId: string){
+        let existedPost = await this.postReposatory.findOne({filter: {_id: postId}})
+        if (!existedPost) {
+            throw new NotFoundException("Post not found")
+        }
+        if (existedPost.userId.toString() !== userId.toString()) {
+            throw new ForbiddenException("You are not allowed to delete the post")
+        }
+        let deletedPost = await this.postReposatory.deleteOne({filter: {_id: postId}})
+        if (!deletedPost) {
+            throw new BadRequestException("Something went wrong while deleting the post")
+        }
+    }
 }
 
 

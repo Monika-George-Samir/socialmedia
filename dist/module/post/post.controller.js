@@ -24,4 +24,8 @@ router.patch("/update-post/:postId", auth_midlleware_1.auth, async (req, res) =>
     let data = await post_service_1.default.updatePost(req.userId, req.params.postId, req.body);
     (0, success_response_1.successResponse)({ res, message: "Post updated successfully", data });
 });
+router.delete("/delete-post/:postId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await post_service_1.default.deletePost(req.userId, req.params.postId);
+    (0, success_response_1.successResponse)({ res, message: "Post deleted", data });
+});
 exports.default = router;
