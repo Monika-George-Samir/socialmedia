@@ -14,5 +14,6 @@ export interface IUser {
     followers?: string[],
     following?: string[],
     followRequests?: string[]
-    isPrivate?: boolean
+    isPrivate?: boolean,
+    image?: string | undefined
 }

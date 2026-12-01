@@ -9,6 +9,7 @@ import { userModel } from "../../database/model/user.model"
 import { DatabaseReposatory } from "../../database/reposatory/database.reposatory"
 import { LoginDTO } from "./dto/auth.dto"
 import { env } from "../../config/env.service"
+import { s3Service } from "../../common/services/cloud.service"
 
 
 export class AuthService {
@@ -17,7 +18,7 @@ export class AuthService {
         this.authReposatory = new DatabaseReposatory<IUser>(userModel)
     }
 
-    async signup(data: IUser){
+    async signup(data: IUser, file: Express.Multer.File){
         let {name, email, password, confirmPassword, age, phone} = data
         let existedUser = await this.authReposatory.findOne({filter: {email}})
         if (existedUser) {
@@ -29,7 +30,13 @@ export class AuthService {
             throw new BadRequestException("something went wrong")
         }
         let otp = Math.round(Math.random() * 1000000)
-        let addedUser = await this.authReposatory.create({name, email, password:hashedPassword, age, phone})
+
+        let key:string | undefined
+        if (file) {
+            key = await s3Service.uploadAsset({file})
+        }
+        
+        let addedUser = await this.authReposatory.create({name, email, password:hashedPassword, age, phone, image: key})
         redisService.set(`otp::${addedUser._id}`,  String(otp), 60)
 
         let {accessToken} = generateToken(addedUser)

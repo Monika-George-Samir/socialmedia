@@ -13,12 +13,13 @@ const token_service_1 = require("../../common/services/token.service");
 const user_model_1 = require("../../database/model/user.model");
 const database_reposatory_1 = require("../../database/reposatory/database.reposatory");
 const env_service_1 = require("../../config/env.service");
+const cloud_service_1 = require("../../common/services/cloud.service");
 class AuthService {
     authReposatory;
     constructor() {
         this.authReposatory = new database_reposatory_1.DatabaseReposatory(user_model_1.userModel);
     }
-    async signup(data) {
+    async signup(data, file) {
         let { name, email, password, confirmPassword, age, phone } = data;
         let existedUser = await this.authReposatory.findOne({ filter: { email } });
         if (existedUser) {
@@ -29,7 +30,11 @@ class AuthService {
             throw new exception_error_1.BadRequestException("something went wrong");
         }
         let otp = Math.round(Math.random() * 1000000);
-        let addedUser = await this.authReposatory.create({ name, email, password: hashedPassword, age, phone });
+        let key;
+        if (file) {
+            key = await cloud_service_1.s3Service.uploadAsset({ file });
+        }
+        let addedUser = await this.authReposatory.create({ name, email, password: hashedPassword, age, phone, image: key });
         redis_service_1.redisService.set(`otp::${addedUser._id}`, String(otp), 60);
         let { accessToken } = (0, token_service_1.generateToken)(addedUser);
         let html = `

@@ -48,6 +48,9 @@ const userSchema = new Schema<IUser>({
     isPrivate: {
         type: Boolean,
         default: false
+    },
+    image: {
+        type: String
     }
 })
 

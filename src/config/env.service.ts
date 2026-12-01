@@ -15,6 +15,10 @@ const emailUser = process.env.EMAIL
 const appPassword = process.env.APP_PASSWORD
 const redisURI = process.env.REDIS_URI as string
 const accessTokenExpiresIn = process.env.ACCESS_TOKEN_EXPIRES_IN as string
+const s3AccessKey = process.env.S3_ACCESS_KEY as string
+const s3SecretKey = process.env.S3_SCRET_KEY as string
+const s3BucketName = process.env.S3_BUKET_NAME as string
+const region = process.env.REGION as string
 
 export const env = {
     port,
@@ -28,5 +32,9 @@ export const env = {
     emailUser,
     appPassword,
     redisURI,
-    accessTokenExpiresIn
+    accessTokenExpiresIn,
+    s3AccessKey,
+    s3SecretKey,
+    s3BucketName,
+    region
 }

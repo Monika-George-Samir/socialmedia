@@ -47,6 +47,9 @@ const userSchema = new mongoose_1.Schema({
     isPrivate: {
         type: Boolean,
         default: false
+    },
+    image: {
+        type: String
     }
 });
 exports.userModel = (0, mongoose_1.model)("user", userSchema);

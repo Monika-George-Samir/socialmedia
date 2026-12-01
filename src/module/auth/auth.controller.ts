@@ -6,6 +6,8 @@ import { validation } from "../../common/services/validation.service";
 import { loginSchema, signupSchema, updateProfileSchema } from "./auth.validation";
 import { auth } from "../../common/middleware/auth.midlleware";
 import { IReq } from "../../common/interface/request.interface";
+import { upload } from "../../common/utils/multer";
+import { MulterEnum } from "../../common/enums/multer.enums";
 
 const router = Router()
 
@@ -16,8 +18,8 @@ router.post("/login", validation(loginSchema), async(req:Request, res:Response):
 })
 
 
-router.post("/signup", validation(signupSchema), async(req:Request, res:Response)=>{
-    let data = await authService.signup(req.body)
+router.post("/signup", upload({storageKey:MulterEnum.DiskStorage}).single("image"), validation(signupSchema), async(req:Request, res:Response)=>{
+    let data = await authService.signup(req.body, req.file as Express.Multer.File)
     successResponse({res, message: "Signup successfully", data})
 })
 
