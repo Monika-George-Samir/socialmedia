@@ -1,5 +1,5 @@
 import { Router } from "express";
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { IReq } from "../../common/interface/request.interface";
 import postService from "./post.service"
 import { successResponse } from "../../common/exception/success.response";
@@ -19,5 +19,9 @@ router.get("/get-loggedIn-user-posts", auth, async(req:IReq, res:Response)=>{
     successResponse({res, message: "LoggedIn user posts", data})
 })
 
+router.get("/get-post-by-id/:id", auth, async(req:Request, res:Response)=>{
+    let data = await postService.getPostById(req.params.id as string)
+    successResponse({res, message: "Post found", data})
+})
 
 export default router

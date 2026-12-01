@@ -31,6 +31,13 @@ class PostService {
         }
         return loggedInUserPosts;
     }
+    async getPostById(id) {
+        let postData = await this.postReposatory.findOne({ filter: { _id: id } });
+        if (!postData) {
+            throw new exception_error_1.NotFoundException("Post not found");
+        }
+        return postData;
+    }
 }
 exports.PostService = PostService;
 exports.default = new PostService();

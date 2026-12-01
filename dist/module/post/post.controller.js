@@ -16,4 +16,8 @@ router.get("/get-loggedIn-user-posts", auth_midlleware_1.auth, async (req, res) 
     let data = await post_service_1.default.getLoggedInUserPosts(req.userId);
     (0, success_response_1.successResponse)({ res, message: "LoggedIn user posts", data });
 });
+router.get("/get-post-by-id/:id", auth_midlleware_1.auth, async (req, res) => {
+    let data = await post_service_1.default.getPostById(req.params.id);
+    (0, success_response_1.successResponse)({ res, message: "Post found", data });
+});
 exports.default = router;
