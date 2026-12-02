@@ -24,4 +24,9 @@ router.get("/get-comment-by-id/:commentId", auth, async(req:Request, res:Respons
     successResponse({res, message: "Comment found", data})
 })
 
+router.patch("/update-comment/:commentId", auth, async(req:IReq, res: Response)=>{
+    let data = await commentReposatory.updateComment(req.userId as Types.ObjectId ,req.params.commentId as string, req.body)
+    successResponse({res, message: "Comment updated", data})
+})
+
 export default router

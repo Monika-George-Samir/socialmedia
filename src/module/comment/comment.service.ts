@@ -4,7 +4,7 @@ import { IPost } from "../../common/interface/post.interface";
 import { commentModel } from "../../database/model/comment.model";
 import { postModel } from "../../database/model/post.model";
 import { DatabaseReposatory } from "../../database/reposatory/database.reposatory";
-import { BadRequestException, NotFoundException } from "../../common/exception/exception.error";
+import { BadRequestException, ForbiddenException, NotFoundException } from "../../common/exception/exception.error";
 
 
 export class CommentService{
@@ -46,6 +46,24 @@ export class CommentService{
             throw new NotFoundException("Comment not found")
         }
         return existedComment
+    }
+
+    async updateComment(userId: Types.ObjectId, commentId: string, data: IComment){
+        let existedComment = await this.commentReposatory.findByID(commentId)
+        if (!existedComment) {
+            throw new NotFoundException("Comment not found")
+        }
+        if (userId.toString() !== existedComment.userId.toString()) {
+            throw new ForbiddenException("You are not allowed to update this comment")
+        }
+        let updatedComment = await this.commentReposatory.updateOne({
+            filter: {_id: commentId},
+            updateData: data
+        })
+        if (!updatedComment) {
+            throw new BadRequestException("Something went wrong while updating this comment")
+        }
+        return updatedComment
     }
 }
 

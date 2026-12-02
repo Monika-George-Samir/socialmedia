@@ -20,4 +20,8 @@ router.get("/get-comment-by-id/:commentId", auth_midlleware_1.auth, async (req, 
     let data = await comment_service_1.default.getCommentById(req.params.commentId);
     (0, success_response_1.successResponse)({ res, message: "Comment found", data });
 });
+router.patch("/update-comment/:commentId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await comment_service_1.default.updateComment(req.userId, req.params.commentId, req.body);
+    (0, success_response_1.successResponse)({ res, message: "Comment updated", data });
+});
 exports.default = router;

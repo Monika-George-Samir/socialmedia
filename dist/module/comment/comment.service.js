@@ -43,6 +43,23 @@ class CommentService {
         }
         return existedComment;
     }
+    async updateComment(userId, commentId, data) {
+        let existedComment = await this.commentReposatory.findByID(commentId);
+        if (!existedComment) {
+            throw new exception_error_1.NotFoundException("Comment not found");
+        }
+        if (userId.toString() !== existedComment.userId.toString()) {
+            throw new exception_error_1.ForbiddenException("You are not allowed to update this comment");
+        }
+        let updatedComment = await this.commentReposatory.updateOne({
+            filter: { _id: commentId },
+            updateData: data
+        });
+        if (!updatedComment) {
+            throw new exception_error_1.BadRequestException("Something went wrong while updating this comment");
+        }
+        return updatedComment;
+    }
 }
 exports.CommentService = CommentService;
 exports.default = new CommentService();
