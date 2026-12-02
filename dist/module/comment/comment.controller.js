@@ -24,4 +24,8 @@ router.patch("/update-comment/:commentId", auth_midlleware_1.auth, async (req, r
     let data = await comment_service_1.default.updateComment(req.userId, req.params.commentId, req.body);
     (0, success_response_1.successResponse)({ res, message: "Comment updated", data });
 });
+router.delete("/delete-comment/:commentId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await comment_service_1.default.deleteComment(req.userId, req.params.commentId);
+    (0, success_response_1.successResponse)({ res, message: "Comment deleted successfully", data });
+});
 exports.default = router;

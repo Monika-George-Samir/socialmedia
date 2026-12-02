@@ -60,6 +60,25 @@ class CommentService {
         }
         return updatedComment;
     }
+    async deleteComment(userId, commentId) {
+        let existedComment = await this.commentReposatory.findByID(commentId);
+        if (!existedComment) {
+            throw new exception_error_1.NotFoundException("Comment not found");
+        }
+        let existedPost = await this.postReposatory.findByID(existedComment.postId.toString());
+        if (!existedPost) {
+            throw new exception_error_1.NotFoundException("Post not found");
+        }
+        let isCommentOwner = existedComment.userId.toString() == userId.toString();
+        let isPostOwner = existedPost.userId.toString() == userId.toString();
+        if (!isCommentOwner && !isPostOwner) {
+            throw new exception_error_1.ForbiddenException("You are not allowed to delete this comment");
+        }
+        let deletedComment = await this.commentReposatory.deleteOne({ filter: { _id: commentId } });
+        if (!deletedComment) {
+            throw new exception_error_1.BadRequestException("Something went wrong while deleting this comment");
+        }
+    }
 }
 exports.CommentService = CommentService;
 exports.default = new CommentService();

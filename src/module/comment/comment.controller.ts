@@ -29,4 +29,9 @@ router.patch("/update-comment/:commentId", auth, async(req:IReq, res: Response)=
     successResponse({res, message: "Comment updated", data})
 })
 
+router.delete("/delete-comment/:commentId", auth, async(req:IReq, res:Response)=>{
+    let data = await commentReposatory.deleteComment(req.userId as Types.ObjectId, req.params.commentId as string)
+    successResponse({res, message: "Comment deleted successfully", data})
+})
+
 export default router
