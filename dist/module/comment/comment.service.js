@@ -25,6 +25,17 @@ class CommentService {
         }
         return addedComment;
     }
+    async getPostComments(postId) {
+        let existedPost = await this.postReposatory.findOne({ filter: { _id: postId } });
+        if (!existedPost) {
+            throw new exception_error_1.NotFoundException("Post not found");
+        }
+        let postComments = await this.commentReposatory.findAll({ filter: { postId } });
+        if (postComments.length == 0) {
+            throw new exception_error_1.NotFoundException("No comments found on this post");
+        }
+        return postComments;
+    }
 }
 exports.CommentService = CommentService;
 exports.default = new CommentService();

@@ -12,4 +12,8 @@ router.post("/add-comment/:postId", auth_midlleware_1.auth, async (req, res) => 
     let data = await comment_service_1.default.addComment(req.userId, req.params.postId, req.body);
     (0, success_response_1.successResponse)({ res, message: "Comment added successfully", data });
 });
+router.get("/get-post-comments/:postId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await comment_service_1.default.getPostComments(req.params.postId);
+    (0, success_response_1.successResponse)({ res, message: "Comments on this post", data });
+});
 exports.default = router;

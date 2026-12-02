@@ -13,6 +13,10 @@ router.post("/add-comment/:postId", auth, async(req:IReq, res:Response)=>{
     successResponse({res, message: "Comment added successfully", data})
 })
 
+router.get("/get-post-comments/:postId", auth, async(req:Request, res:Response)=>{
+    let data = await commentReposatory.getPostComments(req.params.postId as string)
+    successResponse({res, message: "Comments on this post", data})
+})
 
 
 export default router
