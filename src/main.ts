@@ -9,6 +9,7 @@ import { env } from "./config/env.service";
 import { DatabaseConnection } from "./database/connection";
 import { redisService } from "./common/services/redis.service";
 import postRouter from "./module/post/post.controller"
+import commentRouter from "./module/comment/comment.controller"
 
 const app = express()
 DatabaseConnection()
@@ -27,6 +28,7 @@ app.use(cors({
 
 app.use("/auth", authRouter)
 app.use("/post", postRouter)
+app.use("/comment", commentRouter)
 app.get("/", (req:Request, res:Response, next:NextFunction)=>{
     throw new BadRequestException("test", {})
 })

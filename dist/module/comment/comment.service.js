@@ -1,2 +1,30 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.CommentService = void 0;
+const mongoose_1 = require("mongoose");
+const comment_model_1 = require("../../database/model/comment.model");
+const post_model_1 = require("../../database/model/post.model");
+const database_reposatory_1 = require("../../database/reposatory/database.reposatory");
+const exception_error_1 = require("../../common/exception/exception.error");
+class CommentService {
+    commentReposatory;
+    postReposatory;
+    constructor() {
+        this.commentReposatory = new database_reposatory_1.DatabaseReposatory(comment_model_1.commentModel);
+        this.postReposatory = new database_reposatory_1.DatabaseReposatory(post_model_1.postModel);
+    }
+    async addComment(userId, postId, data) {
+        let { content } = data;
+        let existedPost = await this.postReposatory.findOne({ filter: { _id: postId } });
+        if (!existedPost) {
+            throw new exception_error_1.NotFoundException("Post not found");
+        }
+        let addedComment = await this.commentReposatory.create({ content, userId, postId: new mongoose_1.Types.ObjectId(postId) });
+        if (!addedComment) {
+            throw new exception_error_1.BadRequestException("Something went wrong while adding the comment");
+        }
+        return addedComment;
+    }
+}
+exports.CommentService = CommentService;
+exports.default = new CommentService();
