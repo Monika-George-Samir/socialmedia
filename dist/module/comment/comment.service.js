@@ -48,6 +48,10 @@ class CommentService {
         if (!existedComment) {
             throw new exception_error_1.NotFoundException("Comment not found");
         }
+        let existedPost = await this.postReposatory.findByID(existedComment.postId.toString());
+        if (!existedPost) {
+            throw new exception_error_1.NotFoundException("Post not found");
+        }
         if (userId.toString() !== existedComment.userId.toString()) {
             throw new exception_error_1.ForbiddenException("You are not allowed to update this comment");
         }
