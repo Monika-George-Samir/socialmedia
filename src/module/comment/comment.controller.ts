@@ -19,4 +19,9 @@ router.get("/get-post-comments/:postId", auth, async(req:Request, res:Response)=
 })
 
 
+router.get("/get-comment-by-id/:commentId", auth, async(req:Request, res:Response)=>{
+    let data = await commentReposatory.getCommentById(req.params.commentId as string)
+    successResponse({res, message: "Comment found", data})
+})
+
 export default router

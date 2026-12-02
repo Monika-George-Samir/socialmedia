@@ -36,6 +36,13 @@ class CommentService {
         }
         return postComments;
     }
+    async getCommentById(commentId) {
+        let existedComment = await this.commentReposatory.findByID(commentId);
+        if (!existedComment) {
+            throw new exception_error_1.NotFoundException("Comment not found");
+        }
+        return existedComment;
+    }
 }
 exports.CommentService = CommentService;
 exports.default = new CommentService();

@@ -16,4 +16,8 @@ router.get("/get-post-comments/:postId", auth_midlleware_1.auth, async (req, res
     let data = await comment_service_1.default.getPostComments(req.params.postId);
     (0, success_response_1.successResponse)({ res, message: "Comments on this post", data });
 });
+router.get("/get-comment-by-id/:commentId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await comment_service_1.default.getCommentById(req.params.commentId);
+    (0, success_response_1.successResponse)({ res, message: "Comment found", data });
+});
 exports.default = router;
