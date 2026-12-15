@@ -32,7 +32,7 @@ class AuthService {
         let otp = Math.round(Math.random() * 1000000);
         let key;
         if (file) {
-            key = await cloud_service_1.s3Service.uploadAsset({ file });
+            key = await cloud_service_1.s3Service.uploadBigAsset({ file });
         }
         let addedUser = await this.authReposatory.create({ name, email, password: hashedPassword, age, phone, image: key });
         redis_service_1.redisService.set(`otp::${addedUser._id}`, String(otp), 60);

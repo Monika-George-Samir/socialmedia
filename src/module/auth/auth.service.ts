@@ -34,7 +34,7 @@ export class AuthService {
 
         let key:string | undefined
         if (file) {
-            key = await s3Service.uploadAsset({file})
+            key = await s3Service.uploadBigAsset({file})
         }
         
         let addedUser = await this.authReposatory.create({name, email, password:hashedPassword, age, phone, image: key})

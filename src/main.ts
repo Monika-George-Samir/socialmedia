@@ -10,6 +10,10 @@ import { DatabaseConnection } from "./database/connection";
 import { redisService } from "./common/services/redis.service";
 import postRouter from "./module/post/post.controller"
 import commentRouter from "./module/comment/comment.controller"
+import { s3Service } from "./common/services/cloud.service";
+import {promisify} from  "util"
+import {pipeline} from "stream"
+const S3GetFile = promisify(pipeline)
 
 const app = express()
 DatabaseConnection()
@@ -29,9 +33,26 @@ app.use(cors({
 app.use("/auth", authRouter)
 app.use("/post", postRouter)
 app.use("/comment", commentRouter)
+
+app.get("/uploads/*path", async(req:Request, res:Response)=>{
+    // console.log(req.params);
+    let {path} = req.params as {path: string[]}
+    console.log(path);
+    let key = path.join("/")
+    console.log(key)
+
+    let {Body, ContentType} = await s3Service.getAsset({Key: key})
+
+    S3GetFile(Body as NodeJS.ReadableStream, res)
+    res.setHeader("Content-Type", ContentType || "application/octet-stream")
+    res.set("Cross-Origin-Resource-Policy", "cross-origin")
+    return res
+})
 app.get("/", (req:Request, res:Response, next:NextFunction)=>{
     throw new BadRequestException("test", {})
 })
+
+
 
 app.use(globalHandlingError)
 

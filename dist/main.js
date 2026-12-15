@@ -47,6 +47,10 @@ const connection_1 = require("./database/connection");
 const redis_service_1 = require("./common/services/redis.service");
 const post_controller_1 = __importDefault(require("./module/post/post.controller"));
 const comment_controller_1 = __importDefault(require("./module/comment/comment.controller"));
+const cloud_service_1 = require("./common/services/cloud.service");
+const util_1 = require("util");
+const stream_1 = require("stream");
+const S3GetFile = (0, util_1.promisify)(stream_1.pipeline);
 const app = (0, express_1.default)();
 (0, connection_1.DatabaseConnection)();
 redis_service_1.redisService.connect();
@@ -63,6 +67,18 @@ app.use((0, cors_1.default)({
 app.use("/auth", auth_controller_1.default);
 app.use("/post", post_controller_1.default);
 app.use("/comment", comment_controller_1.default);
+app.get("/uploads/*path", async (req, res) => {
+    // console.log(req.params);
+    let { path } = req.params;
+    console.log(path);
+    let key = path.join("/");
+    console.log(key);
+    let { Body, ContentType } = await cloud_service_1.s3Service.getAsset({ Key: key });
+    S3GetFile(Body, res);
+    res.setHeader("Content-Type", ContentType || "application/octet-stream");
+    res.set("Cross-Origin-Resource-Policy", "cross-origin");
+    return res;
+});
 app.get("/", (req, res, next) => {
     throw new exception_error_1.BadRequestException("test", {});
 });

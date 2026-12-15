@@ -1,9 +1,10 @@
 
-import {ObjectCannedACL, PutObjectCommand, S3Client} from "@aws-sdk/client-s3"
+import {GetObjectCommand, ObjectCannedACL, PutObjectCommand, S3Client} from "@aws-sdk/client-s3"
 import { env } from "../../config/env.service"
 import { BadRequestException } from "../exception/exception.error"
 import { MulterEnum } from "../enums/multer.enums"
 import {createReadStream} from "fs"
+import { Upload } from "@aws-sdk/lib-storage"
 
 
 export class S3Service {
@@ -49,6 +50,62 @@ export class S3Service {
 
         await this.client.send(command)
         return key 
+    }
+
+    async uploadBigAsset({
+        storageKey = MulterEnum.DiskStorage,
+        Bucket = env.s3BucketName,
+        path = "general",
+        ACL = ObjectCannedACL.private,
+        file,
+        ContentType,
+        partSize = 5
+    }:{
+        storageKey?: MulterEnum,
+        Bucket?: string,
+        path?: string,
+        ACL?: ObjectCannedACL
+        file: Express.Multer.File,
+        ContentType?: string,
+        partSize?: number
+    }){
+        const key = `socialMedia/${path}/${Math.round(Math.random()*100000)}/${file.originalname}`
+
+        const uploadFile = new Upload({
+            client: this.client,
+            params: {
+                Bucket,
+                ACL,
+                Body: storageKey == MulterEnum.MemoryStorage ? file.buffer : createReadStream(file.path),
+                ContentType,
+                Key: key
+            },
+            partSize: partSize * 1024 * 1024
+        })
+
+        uploadFile.on("httpUploadProgress", (progress)=>{
+            let percent = ((progress.loaded as number) / (progress.total as number)) * 100
+            console.log(`${percent}%`);
+            
+        })
+
+        await uploadFile.done()
+        return key
+    }
+
+    async getAsset({
+        Bucket = env.s3BucketName,
+        Key
+    }:{
+        Bucket?: string
+        Key: string
+    }){
+        let image = new GetObjectCommand({
+            Bucket,
+            Key
+        })
+
+        return await this.client.send(image)
     }
 }
 
