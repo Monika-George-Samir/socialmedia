@@ -17,7 +17,7 @@ export class NotificationService {
     }
 
     async hasFCMs(userId:string){
-        await redisService.sCard(this.key(userId))
+        return await redisService.sCard(this.key(userId))
     }
 
     async addFCM(userId:string, fcmToken:string){
@@ -29,7 +29,7 @@ export class NotificationService {
     }
 
     async getFCMs(userId:string){
-        await redisService.sMembers(this.key(userId))
+        return await redisService.sMembers(this.key(userId))
     }
 
     async removeFCMUser(userId:string){

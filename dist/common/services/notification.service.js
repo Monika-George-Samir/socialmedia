@@ -16,7 +16,7 @@ class NotificationService {
         return `FCM::${userId}`;
     }
     async hasFCMs(userId) {
-        await redis_service_1.redisService.sCard(this.key(userId));
+        return await redis_service_1.redisService.sCard(this.key(userId));
     }
     async addFCM(userId, fcmToken) {
         await redis_service_1.redisService.sAdd(this.key(userId), fcmToken);
@@ -25,7 +25,7 @@ class NotificationService {
         await redis_service_1.redisService.sRem(this.key(userId), fcmToken);
     }
     async getFCMs(userId) {
-        await redis_service_1.redisService.sMembers(this.key(userId));
+        return await redis_service_1.redisService.sMembers(this.key(userId));
     }
     async removeFCMUser(userId) {
         await redis_service_1.redisService.del(this.key(userId));

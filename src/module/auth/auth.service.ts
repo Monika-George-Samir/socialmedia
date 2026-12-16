@@ -12,6 +12,8 @@ import { env } from "../../config/env.service"
 import { s3Service } from "../../common/services/cloud.service"
 import { Types } from "mongoose"
 import { notificationService } from "../../common/services/notification.service"
+import { notifyService } from "../notification/notification.service"
+import { NotificationTypeEnum } from "../../common/enums/notification.enum"
 
 
 export class AuthService {
@@ -68,8 +70,21 @@ export class AuthService {
         }
 
         let {accessToken, refreshToken} = generateToken(existedUser)
+
         if(fcmToken){
-            await notificationService.addFCM(existedUser._id!.toString(), fcmToken )
+            const userId = existedUser._id!.toString()
+            const tokens = await notificationService.getFCMs(userId)
+            
+            if (tokens && !tokens.includes(fcmToken)) {
+                await notifyService.notify({
+                    title: "login alert",
+                    body: "you logged in with a new browser",
+                    type: NotificationTypeEnum.NewLogin,
+                    recipientId: existedUser._id as Types.ObjectId,
+                })
+            }
+            await notificationService.addFCM(userId, fcmToken )
+
         }
         return{accessToken, refreshToken}
     }

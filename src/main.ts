@@ -57,13 +57,13 @@ app.get("/", (req:Request, res:Response, next:NextFunction)=>{
     throw new BadRequestException("test", {})
 })
 
-app.post("/send-notification", async(req:Request, res:Response, next:NextFunction)=>{
-    let {token} = req.body
+// app.post("/send-notification", async(req:Request, res:Response, next:NextFunction)=>{
+//     let {token} = req.body
     
-    notificationService.sendNotification({token, notification: {title: "test", body:"test"}})
-    console.log(token);
+//     notificationService.sendNotification({token, notification: {title: "test", body:"test"}})
+//     console.log(token);
     
-})
+// })
 
 
 

@@ -15,6 +15,8 @@ const database_reposatory_1 = require("../../database/reposatory/database.reposa
 const env_service_1 = require("../../config/env.service");
 const cloud_service_1 = require("../../common/services/cloud.service");
 const notification_service_1 = require("../../common/services/notification.service");
+const notification_service_2 = require("../notification/notification.service");
+const notification_enum_1 = require("../../common/enums/notification.enum");
 class AuthService {
     authReposatory;
     constructor() {
@@ -61,7 +63,17 @@ class AuthService {
         }
         let { accessToken, refreshToken } = (0, token_service_1.generateToken)(existedUser);
         if (fcmToken) {
-            await notification_service_1.notificationService.addFCM(existedUser._id.toString(), fcmToken);
+            const userId = existedUser._id.toString();
+            const tokens = await notification_service_1.notificationService.getFCMs(userId);
+            if (tokens && !tokens.includes(fcmToken)) {
+                await notification_service_2.notifyService.notify({
+                    title: "login alert",
+                    body: "you logged in with a new browser",
+                    type: notification_enum_1.NotificationTypeEnum.NewLogin,
+                    recipientId: existedUser._id,
+                });
+            }
+            await notification_service_1.notificationService.addFCM(userId, fcmToken);
         }
         return { accessToken, refreshToken };
     }
