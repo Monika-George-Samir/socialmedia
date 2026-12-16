@@ -4,6 +4,7 @@ exports.notifyService = void 0;
 const notification_service_1 = require("../../common/services/notification.service");
 const database_reposatory_1 = require("../../database/reposatory/database.reposatory");
 const notification_model_1 = require("./../../database/model/notification.model");
+const exception_error_1 = require("../../common/exception/exception.error");
 class NotifyService {
     notificationReposatory;
     constructor() {
@@ -20,6 +21,13 @@ class NotifyService {
             });
         }
         return addedNotification;
+    }
+    async getUserNotifications(userId) {
+        const notificationsData = await this.notificationReposatory.findAll({ filter: { recipientId: userId } });
+        if (!notificationsData) {
+            throw new exception_error_1.NotFoundException("No notifications found");
+        }
+        return notificationsData;
     }
 }
 exports.notifyService = new NotifyService();

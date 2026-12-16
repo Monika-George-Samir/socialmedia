@@ -1,5 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
+const auth_midlleware_1 = require("../../common/middleware/auth.midlleware");
+const notification_service_1 = require("./notification.service");
+const success_response_1 = require("../../common/exception/success.response");
 const router = (0, express_1.Router)();
+router.get("/get-all-notifications", auth_midlleware_1.auth, async (req, res) => {
+    let data = await notification_service_1.notifyService.getUserNotifications(req.userId);
+    (0, success_response_1.successResponse)({ res, data });
+});
 exports.default = router;

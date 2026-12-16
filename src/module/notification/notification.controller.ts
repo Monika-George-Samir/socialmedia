@@ -12,7 +12,10 @@ const router = Router()
 
     
     
-
+router.get("/get-all-notifications", auth, async(req:IReq, res: Response)=>{
+    let data = await notifyService.getUserNotifications(req.userId as Types.ObjectId)
+    successResponse({res, data})
+})
 
 
 
