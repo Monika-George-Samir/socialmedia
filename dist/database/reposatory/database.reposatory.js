@@ -39,6 +39,10 @@ class DatabaseReposatory {
         let query = this.model.findOneAndUpdate(filter, updateData, { new: true, ...options });
         return query;
     }
+    updateMany({ filter, updateData }) {
+        let query = this.model.updateMany(filter, updateData);
+        return query;
+    }
     deleteOne({ filter }) {
         return this.model.deleteOne(filter);
     }

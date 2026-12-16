@@ -29,4 +29,11 @@ router.patch("/read-notification/:notificationId", auth, async(req:IReq, res:Res
 })
 
 
+router.patch("/read-all-notifications", auth, async(req:IReq, res:Response)=>{
+    let data = await notifyService.readAllNotifications(req.userId as Types.ObjectId)
+    successResponse({res, data})
+})
+
+
+
 export default router

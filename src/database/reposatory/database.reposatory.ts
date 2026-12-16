@@ -76,6 +76,17 @@ export class DatabaseReposatory<TRaw> {
         return query
     }
 
+    updateMany({
+        filter,
+        updateData
+    }: {
+        filter: QueryFilter<TRaw>,
+        updateData: UpdateQuery<TRaw>
+    }){
+        let query = this.model.updateMany(filter, updateData)
+        return query
+    }
+
 
     deleteOne({filter}: {filter: QueryFilter<TRaw>}){
         return this.model.deleteOne(filter)

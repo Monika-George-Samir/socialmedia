@@ -3,7 +3,10 @@ import { INotifaction } from "../../common/interface/notification.interface";
 import { notificationService } from "../../common/services/notification.service";
 import { DatabaseReposatory } from "../../database/reposatory/database.reposatory";
 import { notificationModel } from "./../../database/model/notification.model";
-import { BadRequestException, NotFoundException } from "../../common/exception/exception.error";
+import {
+  BadRequestException,
+  NotFoundException,
+} from "../../common/exception/exception.error";
 
 class NotifyService {
   private notificationReposatory: DatabaseReposatory<INotifaction>;
@@ -30,36 +33,54 @@ class NotifyService {
     return addedNotification;
   }
 
-  async getUserNotifications(userId:Types.ObjectId){
-    const notificationsData = await this.notificationReposatory.findAll({filter: {recipientId: userId}})
+  async getUserNotifications(userId: Types.ObjectId) {
+    const notificationsData = await this.notificationReposatory.findAll({
+      filter: { recipientId: userId },
+    });
     if (!notificationsData) {
-        throw new NotFoundException("No notifications found")
+      throw new NotFoundException("No notifications found");
     }
-    return notificationsData
+    return notificationsData;
   }
 
-  async getNotification(userId: Types.ObjectId, notificationId: string){
-    const notification = await this.notificationReposatory.findOne({filter: {_id: notificationId, recipientId: userId}})
+  async getNotification(userId: Types.ObjectId, notificationId: string) {
+    const notification = await this.notificationReposatory.findOne({
+      filter: { _id: notificationId, recipientId: userId },
+    });
     if (!notification) {
-        throw new NotFoundException("Notification not found")
+      throw new NotFoundException("Notification not found");
     }
-    return notification
+    return notification;
   }
 
-  async readNotification(userId: Types.ObjectId, notificationId: string){
-    const existedNotification = await this.notificationReposatory.findOne({filter: {_id: notificationId, recipientId: userId}})
+  async readNotification(userId: Types.ObjectId, notificationId: string) {
+    const existedNotification = await this.notificationReposatory.findOne({
+      filter: { _id: notificationId, recipientId: userId },
+    });
     if (!existedNotification) {
-        throw new NotFoundException("Notification not found")
+      throw new NotFoundException("Notification not found");
     }
-    const notificationRead = await this.notificationReposatory.updateOne({filter: {_id: notificationId, recipientId: userId}, updateData: {isRead: true}})
+    const notificationRead = await this.notificationReposatory.updateOne({
+      filter: { _id: notificationId, recipientId: userId },
+      updateData: { isRead: true },
+    });
     if (!notificationRead) {
-        throw new BadRequestException("Somthing went wrong")
-    } 
-    return notificationRead
+      throw new BadRequestException("Somthing went wrong");
+    }
+    return notificationRead;
   }
 
+  async readAllNotifications(userId: Types.ObjectId){
+    const notificationsRead = await this.notificationReposatory.updateMany({filter: {recipientId: userId, isRead: false}, updateData:{isRead: true}})
+    if (!notificationsRead) {
+        throw new BadRequestException("Somthing went wrong")
+    }
+    return {notificationsCount: notificationsRead.modifiedCount}
+  }
 
 
 }
+
+
 
 export const notifyService = new NotifyService();
