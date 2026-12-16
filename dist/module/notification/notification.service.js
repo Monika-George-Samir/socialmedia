@@ -36,5 +36,16 @@ class NotifyService {
         }
         return notification;
     }
+    async readNotification(userId, notificationId) {
+        const existedNotification = await this.notificationReposatory.findOne({ filter: { _id: notificationId, recipientId: userId } });
+        if (!existedNotification) {
+            throw new exception_error_1.NotFoundException("Notification not found");
+        }
+        const notificationRead = await this.notificationReposatory.updateOne({ filter: { _id: notificationId, recipientId: userId }, updateData: { isRead: true } });
+        if (!notificationRead) {
+            throw new exception_error_1.BadRequestException("Somthing went wrong");
+        }
+        return notificationRead;
+    }
 }
 exports.notifyService = new NotifyService();

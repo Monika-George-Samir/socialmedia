@@ -22,4 +22,11 @@ router.get("/get-notification-by-id/:notificationId", auth, async(req:IReq, res:
     successResponse({res, data})
 })
 
+
+router.patch("/read-notification/:notificationId", auth, async(req:IReq, res:Response)=>{
+    let data = await notifyService.readNotification(req.userId as Types.ObjectId, req.params.notificationId as string)
+    successResponse({res, data})
+})
+
+
 export default router

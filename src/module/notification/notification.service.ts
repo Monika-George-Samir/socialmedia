@@ -3,7 +3,7 @@ import { INotifaction } from "../../common/interface/notification.interface";
 import { notificationService } from "../../common/services/notification.service";
 import { DatabaseReposatory } from "../../database/reposatory/database.reposatory";
 import { notificationModel } from "./../../database/model/notification.model";
-import { NotFoundException } from "../../common/exception/exception.error";
+import { BadRequestException, NotFoundException } from "../../common/exception/exception.error";
 
 class NotifyService {
   private notificationReposatory: DatabaseReposatory<INotifaction>;
@@ -45,6 +45,21 @@ class NotifyService {
     }
     return notification
   }
+
+  async readNotification(userId: Types.ObjectId, notificationId: string){
+    const existedNotification = await this.notificationReposatory.findOne({filter: {_id: notificationId, recipientId: userId}})
+    if (!existedNotification) {
+        throw new NotFoundException("Notification not found")
+    }
+    const notificationRead = await this.notificationReposatory.updateOne({filter: {_id: notificationId, recipientId: userId}, updateData: {isRead: true}})
+    if (!notificationRead) {
+        throw new BadRequestException("Somthing went wrong")
+    } 
+    return notificationRead
+  }
+
+
+
 }
 
 export const notifyService = new NotifyService();
