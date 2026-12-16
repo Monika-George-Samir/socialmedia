@@ -60,6 +60,22 @@ export class RedisService {
         return this.client.decr(key)
     }
 
+    sAdd(key:string, value:string){
+        return this.client.sAdd(key, value)
+    }
+
+    sRem(key:string, value:string){
+        return this.client.sRem(key, value)
+    }
+
+    sMembers(key:string){
+        return this.client.sMembers(key)
+    }
+
+    sCard(key:string){
+        return this.client.sCard(key)
+    }
+
 }
 
 

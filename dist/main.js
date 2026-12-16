@@ -50,6 +50,10 @@ const comment_controller_1 = __importDefault(require("./module/comment/comment.c
 const cloud_service_1 = require("./common/services/cloud.service");
 const util_1 = require("util");
 const stream_1 = require("stream");
+const notification_service_1 = require("./common/services/notification.service");
+const express_2 = require("graphql-http/lib/use/express");
+const schema_gql_1 = require("./module/gql/schema.gql");
+const notification_controller_1 = __importDefault(require("./module/notification/notification.controller"));
 const S3GetFile = (0, util_1.promisify)(stream_1.pipeline);
 const app = (0, express_1.default)();
 (0, connection_1.DatabaseConnection)();
@@ -67,6 +71,7 @@ app.use((0, cors_1.default)({
 app.use("/auth", auth_controller_1.default);
 app.use("/post", post_controller_1.default);
 app.use("/comment", comment_controller_1.default);
+app.use("/notification", notification_controller_1.default);
 app.get("/uploads/*path", async (req, res) => {
     // console.log(req.params);
     let { path } = req.params;
@@ -82,6 +87,12 @@ app.get("/uploads/*path", async (req, res) => {
 app.get("/", (req, res, next) => {
     throw new exception_error_1.BadRequestException("test", {});
 });
+app.post("/send-notification", async (req, res, next) => {
+    let { token } = req.body;
+    notification_service_1.notificationService.sendNotification({ token, notification: { title: "test", body: "test" } });
+    console.log(token);
+});
+app.all("/graphql", (0, express_2.createHandler)({ schema: schema_gql_1.schema }));
 app.use(globalHandlingError_1.globalHandlingError);
 app.listen(env_service_1.env.port, () => {
     console.log(`server is running on port ${env_service_1.env.port}`);

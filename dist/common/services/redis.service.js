@@ -41,6 +41,18 @@ class RedisService {
     decr(key) {
         return this.client.decr(key);
     }
+    sAdd(key, value) {
+        return this.client.sAdd(key, value);
+    }
+    sRem(key, value) {
+        return this.client.sRem(key, value);
+    }
+    sMembers(key) {
+        return this.client.sMembers(key);
+    }
+    sCard(key) {
+        return this.client.sCard(key);
+    }
 }
 exports.RedisService = RedisService;
 exports.redisService = new RedisService();

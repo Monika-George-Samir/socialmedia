@@ -11,6 +11,7 @@ import { LoginDTO } from "./dto/auth.dto"
 import { env } from "../../config/env.service"
 import { s3Service } from "../../common/services/cloud.service"
 import { Types } from "mongoose"
+import { notificationService } from "../../common/services/notification.service"
 
 
 export class AuthService {
@@ -51,8 +52,8 @@ export class AuthService {
     }
 
 
-    async login(data: IUser): Promise<{accessToken: string, refreshToken: string}>{
-        let {email, password} = data
+    async login(data: LoginDTO): Promise<{accessToken: string, refreshToken: string}>{
+        let {email, password, fcmToken} = data
         let existedUser = await this.authReposatory.findOne({filter: {email}})
         if (!existedUser) {
             throw new NotFoundException("User not found")
@@ -67,6 +68,9 @@ export class AuthService {
         }
 
         let {accessToken, refreshToken} = generateToken(existedUser)
+        if(fcmToken){
+            await notificationService.addFCM(existedUser._id!.toString(), fcmToken )
+        }
         return{accessToken, refreshToken}
     }
 

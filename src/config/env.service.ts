@@ -19,6 +19,7 @@ const s3AccessKey = process.env.S3_ACCESS_KEY as string
 const s3SecretKey = process.env.S3_SCRET_KEY as string
 const s3BucketName = process.env.S3_BUKET_NAME as string
 const region = process.env.REGION as string
+const firbaseAdminSDK = process.env.FIREBASE_ADMIN_SDK 
 
 export const env = {
     port,
@@ -36,5 +37,6 @@ export const env = {
     s3AccessKey,
     s3SecretKey,
     s3BucketName,
-    region
+    region,
+    firbaseAdminSDK
 }

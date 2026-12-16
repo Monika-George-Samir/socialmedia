@@ -13,6 +13,10 @@ import commentRouter from "./module/comment/comment.controller"
 import { s3Service } from "./common/services/cloud.service";
 import {promisify} from  "util"
 import {pipeline} from "stream"
+import { notificationService } from "./common/services/notification.service";
+import { createHandler } from "graphql-http/lib/use/express";
+import {schema} from './module/gql/schema.gql'
+import notificationRouter from "./module/notification/notification.controller"
 const S3GetFile = promisify(pipeline)
 
 const app = express()
@@ -33,6 +37,7 @@ app.use(cors({
 app.use("/auth", authRouter)
 app.use("/post", postRouter)
 app.use("/comment", commentRouter)
+app.use("/notification", notificationRouter)
 
 app.get("/uploads/*path", async(req:Request, res:Response)=>{
     // console.log(req.params);
@@ -51,6 +56,19 @@ app.get("/uploads/*path", async(req:Request, res:Response)=>{
 app.get("/", (req:Request, res:Response, next:NextFunction)=>{
     throw new BadRequestException("test", {})
 })
+
+app.post("/send-notification", async(req:Request, res:Response, next:NextFunction)=>{
+    let {token} = req.body
+    
+    notificationService.sendNotification({token, notification: {title: "test", body:"test"}})
+    console.log(token);
+    
+})
+
+
+
+
+app.all("/graphql", createHandler({schema}))
 
 
 

@@ -23,6 +23,7 @@ const s3AccessKey = process.env.S3_ACCESS_KEY;
 const s3SecretKey = process.env.S3_SCRET_KEY;
 const s3BucketName = process.env.S3_BUKET_NAME;
 const region = process.env.REGION;
+const firbaseAdminSDK = process.env.FIREBASE_ADMIN_SDK;
 exports.env = {
     port,
     databaseURI,
@@ -39,5 +40,6 @@ exports.env = {
     s3AccessKey,
     s3SecretKey,
     s3BucketName,
-    region
+    region,
+    firbaseAdminSDK
 };

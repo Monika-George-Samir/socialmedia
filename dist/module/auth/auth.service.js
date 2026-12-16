@@ -14,6 +14,7 @@ const user_model_1 = require("../../database/model/user.model");
 const database_reposatory_1 = require("../../database/reposatory/database.reposatory");
 const env_service_1 = require("../../config/env.service");
 const cloud_service_1 = require("../../common/services/cloud.service");
+const notification_service_1 = require("../../common/services/notification.service");
 class AuthService {
     authReposatory;
     constructor() {
@@ -46,7 +47,7 @@ class AuthService {
         return addedUser;
     }
     async login(data) {
-        let { email, password } = data;
+        let { email, password, fcmToken } = data;
         let existedUser = await this.authReposatory.findOne({ filter: { email } });
         if (!existedUser) {
             throw new exception_error_1.NotFoundException("User not found");
@@ -59,6 +60,9 @@ class AuthService {
             throw new exception_error_1.BadRequestException("password not match");
         }
         let { accessToken, refreshToken } = (0, token_service_1.generateToken)(existedUser);
+        if (fcmToken) {
+            await notification_service_1.notificationService.addFCM(existedUser._id.toString(), fcmToken);
+        }
         return { accessToken, refreshToken };
     }
     async getUserById(id) {
