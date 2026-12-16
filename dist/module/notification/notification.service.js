@@ -29,5 +29,12 @@ class NotifyService {
         }
         return notificationsData;
     }
+    async getNotification(userId, notificationId) {
+        const notification = await this.notificationReposatory.findOne({ filter: { _id: notificationId, recipientId: userId } });
+        if (!notification) {
+            throw new exception_error_1.NotFoundException("Notification not found");
+        }
+        return notification;
+    }
 }
 exports.notifyService = new NotifyService();

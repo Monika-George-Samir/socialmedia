@@ -17,6 +17,9 @@ router.get("/get-all-notifications", auth, async(req:IReq, res: Response)=>{
     successResponse({res, data})
 })
 
-
+router.get("/get-notification-by-id/:notificationId", auth, async(req:IReq, res:Response)=>{
+    let data = await notifyService.getNotification(req.userId as Types.ObjectId, req.params.notificationId as string)
+    successResponse({res, data})
+})
 
 export default router
