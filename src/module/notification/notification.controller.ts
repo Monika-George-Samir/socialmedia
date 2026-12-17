@@ -34,6 +34,9 @@ router.patch("/read-all-notifications", auth, async(req:IReq, res:Response)=>{
     successResponse({res, data})
 })
 
-
+router.delete("/delete-notification-by-id/:notificationId", auth, async(req:IReq, res:Response)=>{
+    let data = await notifyService.deleteNotification(req.userId as Types.ObjectId, req.params.notificationId as string)
+    successResponse({res, message:"Notification deleted", data})
+})
 
 export default router

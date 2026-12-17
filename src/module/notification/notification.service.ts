@@ -78,6 +78,19 @@ class NotifyService {
     return {notificationsCount: notificationsRead.modifiedCount}
   }
 
+  async deleteNotification(userId: Types.ObjectId, notificationId: string){
+    let existedNotification = await this.notificationReposatory.findOne({
+      filter: { _id: notificationId, recipientId: userId },
+    });
+    if (!existedNotification) {
+      throw new NotFoundException("Notification not found");
+    }else{
+      let deletedNotification = await this.notificationReposatory.deleteOne({filter: { _id: notificationId, recipientId: userId }})
+      if (!deletedNotification) {
+        throw new BadRequestException("something went wrong")
+      }
+    }
+  }
 
 }
 
