@@ -16,6 +16,10 @@ router.post("/send-friend-request/:receiverId", auth, async(req:IReq, res:Respon
     successResponse({res, message:"Friend request sent", data})
 })
 
+router.get("/get-friend-requests", auth, async(req:IReq, res: Response)=>{
+    let data = await friendRequest.getRequests(req.userId as Types.ObjectId)
+    successResponse({res, data})
+})
 
 
 export default router

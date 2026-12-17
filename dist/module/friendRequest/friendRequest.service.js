@@ -44,6 +44,13 @@ class FriendRequestService {
         });
         return addedFriendRequest;
     }
+    async getRequests(userId) {
+        let requestsData = await this.friendRequestReposatory.findAll({ filter: { receiverId: userId } });
+        if (!requestsData.length) {
+            throw new exception_error_1.NotFoundException("No friend requests found");
+        }
+        return requestsData;
+    }
 }
 exports.FriendRequestService = FriendRequestService;
 const friendRequest = new FriendRequestService();

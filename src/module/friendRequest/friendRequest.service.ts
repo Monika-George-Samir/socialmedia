@@ -48,6 +48,14 @@ export class FriendRequestService {
         })
         return addedFriendRequest
     }
+
+    async getRequests(userId: Types.ObjectId){
+        let requestsData = await this.friendRequestReposatory.findAll({filter: {receiverId: userId}})
+        if (!requestsData.length) {
+            throw new NotFoundException("No friend requests found")
+        }
+        return requestsData
+    }
 }
 
 
