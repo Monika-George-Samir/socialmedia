@@ -36,9 +36,10 @@ class FriendRequestService {
         if (!addedFriendRequest) {
             throw new exception_error_1.BadRequestException("Something went wrong while sending friend request");
         }
+        let senderData = await this.userModel.findById(senderId);
         await notification_service_1.notifyService.notify({
             title: "Friendd request",
-            body: `${existedUser.name} sent you a friend request`,
+            body: `${senderData?.name} sent you a friend request`,
             type: notification_enum_1.NotificationTypeEnum.FriendRequest,
             recipientId: new mongoose_1.Types.ObjectId(receiverId)
         });
@@ -50,6 +51,26 @@ class FriendRequestService {
             throw new exception_error_1.NotFoundException("No friend requests found");
         }
         return requestsData;
+    }
+    async acceptRequest(requestId, receiverId) {
+        const requestData = await this.friendRequestReposatory.findOne({ filter: { _id: requestId, receiverId: receiverId, isDeleted: false } });
+        if (!requestData || requestData.status == friendRequest_enum_1.FriendRequestEnum.Accepted) {
+            throw new exception_error_1.BadRequestException("Requet not valid");
+        }
+        else {
+            let senderData = await this.userModel.findById(requestData.senderId);
+            let receiverData = await this.userModel.findById(receiverId);
+            if (!senderData) {
+                throw new exception_error_1.NotFoundException("User not found");
+            }
+            requestData.status = friendRequest_enum_1.FriendRequestEnum.Accepted;
+            requestData.isDeleted = true;
+            requestData.save();
+            senderData.friends?.push(receiverId);
+            receiverData?.friends?.push(requestData.senderId);
+            senderData.save();
+            receiverData?.save();
+        }
     }
 }
 exports.FriendRequestService = FriendRequestService;

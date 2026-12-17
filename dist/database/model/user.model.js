@@ -50,6 +50,11 @@ const userSchema = new mongoose_1.Schema({
     },
     image: {
         type: String
+    },
+    friends: {
+        type: [mongoose_1.Types.ObjectId],
+        ref: "user",
+        default: []
     }
 });
 exports.userModel = (0, mongoose_1.model)("user", userSchema);

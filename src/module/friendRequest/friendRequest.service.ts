@@ -40,9 +40,10 @@ export class FriendRequestService {
         if (!addedFriendRequest) {
             throw new BadRequestException("Something went wrong while sending friend request")
         }
+        let senderData = await this.userModel.findById(senderId)
         await notifyService.notify({
             title: "Friendd request",
-            body: `${existedUser.name} sent you a friend request`,
+            body: `${senderData?.name} sent you a friend request`,
             type: NotificationTypeEnum.FriendRequest,
             recipientId: new Types.ObjectId(receiverId)
         })
@@ -55,6 +56,26 @@ export class FriendRequestService {
             throw new NotFoundException("No friend requests found")
         }
         return requestsData
+    }
+
+    async acceptRequest(requestId: string, receiverId: Types.ObjectId){
+        const requestData = await this.friendRequestReposatory.findOne({filter: {_id: requestId, receiverId: receiverId, isDeleted: false}})
+        if (!requestData || requestData.status == FriendRequestEnum.Accepted) {
+            throw new BadRequestException("Requet not valid")
+        }else{
+            let senderData = await this.userModel.findById(requestData.senderId)
+            let receiverData = await this.userModel.findById(receiverId)
+            if (!senderData) {
+                throw new NotFoundException("User not found")
+            }
+            requestData.status = FriendRequestEnum.Accepted
+            requestData.isDeleted = true
+            requestData.save()
+            senderData.friends?.push(receiverId)
+            receiverData?.friends?.push(requestData.senderId)
+            senderData.save()
+            receiverData?.save()
+        }
     }
 }
 

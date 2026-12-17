@@ -16,5 +16,6 @@ export interface IUser {
     following?: string[],
     followRequests?: string[]
     isPrivate?: boolean,
-    image?: string | undefined
+    image?: string | undefined,
+    friends?: Types.ObjectId[]
 }

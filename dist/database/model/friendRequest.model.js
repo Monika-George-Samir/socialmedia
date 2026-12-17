@@ -18,6 +18,10 @@ const friendRerquestSchema = new mongoose_1.Schema({
         type: Number,
         enum: friendRequest_enum_1.FriendRequestEnum,
         default: friendRequest_enum_1.FriendRequestEnum.Pending
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false
     }
 }, {
     timestamps: true

@@ -51,6 +51,11 @@ const userSchema = new Schema<IUser>({
     },
     image: {
         type: String
+    },
+    friends:{
+        type: [Types.ObjectId],
+        ref: "user",
+        default: []
     }
 })
 

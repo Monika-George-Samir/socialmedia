@@ -18,6 +18,10 @@ const friendRerquestSchema = new Schema<IFriendRequest>({
         type: Number,
         enum: FriendRequestEnum,
         default: FriendRequestEnum.Pending
+    },
+    isDeleted:{
+        type: Boolean,
+        default: false
     }
 },{
     timestamps: true

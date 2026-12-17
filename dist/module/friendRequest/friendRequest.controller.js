@@ -16,4 +16,8 @@ router.get("/get-friend-requests", auth_midlleware_1.auth, async (req, res) => {
     let data = await friendRequest_service_1.default.getRequests(req.userId);
     (0, success_response_1.successResponse)({ res, data });
 });
+router.put("/accept-friend-request/:requestId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await friendRequest_service_1.default.acceptRequest(req.params.requestId, req.userId);
+    (0, success_response_1.successResponse)({ res, message: "You are now friends" });
+});
 exports.default = router;
