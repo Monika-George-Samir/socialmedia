@@ -1,0 +1,21 @@
+import { Router } from "express";
+import type{ Response } from "express";
+import { auth } from "../../common/middleware/auth.midlleware";
+import { IReq } from "../../common/interface/request.interface";
+import friendRequest from "./friendRequest.service";
+import { Types } from "mongoose";
+import { successResponse } from "../../common/exception/success.response";
+
+
+
+const router = Router()
+
+
+router.post("/send-friend-request/:receiverId", auth, async(req:IReq, res:Response)=>{
+    let data = await friendRequest.sendRequest(req.userId as Types.ObjectId, req.params.receiverId as string)
+    successResponse({res, message:"Friend request sent", data})
+})
+
+
+
+export default router

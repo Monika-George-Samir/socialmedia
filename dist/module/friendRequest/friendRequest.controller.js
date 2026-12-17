@@ -1,0 +1,15 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_midlleware_1 = require("../../common/middleware/auth.midlleware");
+const friendRequest_service_1 = __importDefault(require("./friendRequest.service"));
+const success_response_1 = require("../../common/exception/success.response");
+const router = (0, express_1.Router)();
+router.post("/send-friend-request/:receiverId", auth_midlleware_1.auth, async (req, res) => {
+    let data = await friendRequest_service_1.default.sendRequest(req.userId, req.params.receiverId);
+    (0, success_response_1.successResponse)({ res, message: "Friend request sent", data });
+});
+exports.default = router;

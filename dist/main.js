@@ -53,6 +53,7 @@ const stream_1 = require("stream");
 const express_2 = require("graphql-http/lib/use/express");
 const schema_gql_1 = require("./module/gql/schema.gql");
 const notification_controller_1 = __importDefault(require("./module/notification/notification.controller"));
+const friendRequest_controller_1 = __importDefault(require("./module/friendRequest/friendRequest.controller"));
 const S3GetFile = (0, util_1.promisify)(stream_1.pipeline);
 const app = (0, express_1.default)();
 (0, connection_1.DatabaseConnection)();
@@ -71,6 +72,7 @@ app.use("/auth", auth_controller_1.default);
 app.use("/post", post_controller_1.default);
 app.use("/comment", comment_controller_1.default);
 app.use("/notification", notification_controller_1.default);
+app.use("/friendRequest", friendRequest_controller_1.default);
 app.get("/uploads/*path", async (req, res) => {
     // console.log(req.params);
     let { path } = req.params;

@@ -17,6 +17,7 @@ import { notificationService } from "./common/services/notification.service";
 import { createHandler } from "graphql-http/lib/use/express";
 import {schema} from './module/gql/schema.gql'
 import notificationRouter from "./module/notification/notification.controller"
+import friendRequestRouter from "./module/friendRequest/friendRequest.controller";
 const S3GetFile = promisify(pipeline)
 
 const app = express()
@@ -38,6 +39,7 @@ app.use("/auth", authRouter)
 app.use("/post", postRouter)
 app.use("/comment", commentRouter)
 app.use("/notification", notificationRouter)
+app.use("/friendRequest", friendRequestRouter)
 
 app.get("/uploads/*path", async(req:Request, res:Response)=>{
     // console.log(req.params);
