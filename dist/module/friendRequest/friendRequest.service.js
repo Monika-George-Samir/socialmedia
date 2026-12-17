@@ -7,6 +7,8 @@ const database_reposatory_1 = require("./../../database/reposatory/database.repo
 const user_model_1 = require("../../database/model/user.model");
 const exception_error_1 = require("../../common/exception/exception.error");
 const friendRequest_enum_1 = require("../../common/enums/friendRequest.enum");
+const notification_service_1 = require("../notification/notification.service");
+const notification_enum_1 = require("../../common/enums/notification.enum");
 class FriendRequestService {
     friendRequestReposatory;
     userModel;
@@ -34,6 +36,12 @@ class FriendRequestService {
         if (!addedFriendRequest) {
             throw new exception_error_1.BadRequestException("Something went wrong while sending friend request");
         }
+        await notification_service_1.notifyService.notify({
+            title: "Friendd request",
+            body: `${existedUser.name} sent you a friend request`,
+            type: notification_enum_1.NotificationTypeEnum.FriendRequest,
+            recipientId: new mongoose_1.Types.ObjectId(receiverId)
+        });
         return addedFriendRequest;
     }
 }

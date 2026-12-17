@@ -7,6 +7,8 @@ import { IUser } from '../../common/interface/user.interface';
 import { userModel } from '../../database/model/user.model';
 import { BadRequestException, NotFoundException } from '../../common/exception/exception.error';
 import { FriendRequestEnum } from '../../common/enums/friendRequest.enum';
+import { notifyService } from '../notification/notification.service';
+import { NotificationTypeEnum } from '../../common/enums/notification.enum';
 
 
 export class FriendRequestService {
@@ -38,6 +40,12 @@ export class FriendRequestService {
         if (!addedFriendRequest) {
             throw new BadRequestException("Something went wrong while sending friend request")
         }
+        await notifyService.notify({
+            title: "Friendd request",
+            body: `${existedUser.name} sent you a friend request`,
+            type: NotificationTypeEnum.FriendRequest,
+            recipientId: new Types.ObjectId(receiverId)
+        })
         return addedFriendRequest
     }
 }
