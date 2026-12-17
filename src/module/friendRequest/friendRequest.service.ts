@@ -77,6 +77,17 @@ export class FriendRequestService {
             receiverData?.save()
         }
     }
+
+    async cancelRequest(requestId: string, receiverId: Types.ObjectId){
+        let requestData = await this.friendRequestReposatory.findOne({filter: {_id: requestId, receiverId: receiverId, isDeleted: false}})        
+        if (!requestData || requestData.status == FriendRequestEnum.Accepted) {
+            throw new BadRequestException("Request not valid")
+        }else{
+            requestData.status = FriendRequestEnum.Rejected
+            requestData.isDeleted = true
+            requestData.save()
+        }
+    }
 }
 
 

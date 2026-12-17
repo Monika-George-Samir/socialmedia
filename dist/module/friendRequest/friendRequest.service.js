@@ -72,6 +72,17 @@ class FriendRequestService {
             receiverData?.save();
         }
     }
+    async cancelRequest(requestId, receiverId) {
+        let requestData = await this.friendRequestReposatory.findOne({ filter: { _id: requestId, receiverId: receiverId, isDeleted: false } });
+        if (!requestData || requestData.status == friendRequest_enum_1.FriendRequestEnum.Accepted) {
+            throw new exception_error_1.BadRequestException("Request not valid");
+        }
+        else {
+            requestData.status = friendRequest_enum_1.FriendRequestEnum.Rejected;
+            requestData.isDeleted = true;
+            requestData.save();
+        }
+    }
 }
 exports.FriendRequestService = FriendRequestService;
 const friendRequest = new FriendRequestService();

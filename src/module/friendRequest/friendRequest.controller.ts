@@ -23,8 +23,12 @@ router.get("/get-friend-requests", auth, async(req:IReq, res: Response)=>{
 
 router.put("/accept-friend-request/:requestId", auth, async(req:IReq, res:Response)=>{
     let data = await friendRequest.acceptRequest(req.params.requestId as string, req.userId as Types.ObjectId)
-    successResponse({res, message:"You are now friends"})
+    successResponse({res, message:"You are now friends", data})
 })
 
+router.put("/cancel-friend-request/:requestId", auth, async(req:IReq, res:Response)=>{
+    let data = await friendRequest.cancelRequest(req.params.requestId as string, req.userId as Types.ObjectId)
+    successResponse({res, message: "Friend request cancelled", data})
+})
 
 export default router
