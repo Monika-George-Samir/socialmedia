@@ -27,7 +27,7 @@ router.put("/accept-friend-request/:requestId", auth, async(req:IReq, res:Respon
 })
 
 router.put("/cancel-friend-request/:requestId", auth, async(req:IReq, res:Response)=>{
-    let data = await friendRequest.cancelRequest(req.params.requestId as string, req.userId as Types.ObjectId)
+    let data = await friendRequest.cancelRequest(req.params.requestId as string)
     successResponse({res, message: "Friend request cancelled", data})
 })
 

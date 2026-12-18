@@ -21,7 +21,7 @@ router.put("/accept-friend-request/:requestId", auth_midlleware_1.auth, async (r
     (0, success_response_1.successResponse)({ res, message: "You are now friends", data });
 });
 router.put("/cancel-friend-request/:requestId", auth_midlleware_1.auth, async (req, res) => {
-    let data = await friendRequest_service_1.default.cancelRequest(req.params.requestId, req.userId);
+    let data = await friendRequest_service_1.default.cancelRequest(req.params.requestId);
     (0, success_response_1.successResponse)({ res, message: "Friend request cancelled", data });
 });
 exports.default = router;
